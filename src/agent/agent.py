@@ -1,12 +1,12 @@
 """DevMate agent implementation using LangChain."""
 
 import os
+import re
 from typing import Optional, List, Dict, Any
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain_core.runnables.history import RunnableWithMessageHistory
-from langchain_core.runnables import RunnablePassthrough
 
 from ..llm import get_llm
 from ..tools import get_tools
@@ -37,7 +37,7 @@ class DevMateAgent:
         """
         self.session_id = session_id
         self.llm = get_llm()
-        self.tools = get_tools()
+        self.tools = {tool.name: tool for tool in get_tools()}
         
         # Enable LangSmith tracing if configured
         if settings.langchain_tracing_v2:
@@ -50,19 +50,23 @@ class DevMateAgent:
         self.agent_chain = self._create_agent_chain()
     
     def _create_agent_chain(self):
-        """Create the agent chain with tools."""
-        # Create prompt template
+        """Create the agent chain."""
+        # Create prompt template with tool descriptions
+        tool_descriptions = "\n".join([
+            f"- {name}: {tool.description}"
+            for name, tool in self.tools.items()
+        ])
+        
+        system_prompt_with_tools = get_system_prompt() + f"\n\nAvailable tools:\n{tool_descriptions}"
+        
         prompt = ChatPromptTemplate.from_messages([
-            ("system", get_system_prompt()),
+            ("system", system_prompt_with_tools),
             MessagesPlaceholder(variable_name="chat_history", optional=True),
             ("human", "{input}"),
         ])
         
-        # Bind tools to LLM
-        llm_with_tools = self.llm.bind_tools(self.tools)
-        
         # Create simple chain
-        chain = prompt | llm_with_tools
+        chain = prompt | self.llm
         
         # Wrap with message history
         chain_with_history = RunnableWithMessageHistory(
@@ -73,6 +77,22 @@ class DevMateAgent:
         )
         
         return chain_with_history
+    
+    def _parse_tool_calls(self, text: str) -> List[Dict[str, Any]]:
+        """Parse tool calls from LLM response text."""
+        tool_calls = []
+        
+        # Look for tool call patterns like: search_web("query")
+        for tool_name in self.tools.keys():
+            pattern = rf'{tool_name}\s*\(\s*["\']([^"\']+)["\']\s*\)'
+            matches = re.finditer(pattern, text)
+            for match in matches:
+                tool_calls.append({
+                    "tool": tool_name,
+                    "query": match.group(1)
+                })
+        
+        return tool_calls
     
     def chat(self, message: str) -> str:
         """
@@ -85,35 +105,60 @@ class DevMateAgent:
             Agent response
         """
         try:
+            # Get initial response
             response = self.agent_chain.invoke(
                 {"input": message},
                 config={"configurable": {"session_id": self.session_id}}
             )
             
-            # Handle tool calls if present
-            if hasattr(response, 'tool_calls') and response.tool_calls:
-                print("\n🔧 Tool calls detected:")
-                results = []
-                for tool_call in response.tool_calls:
-                    tool_name = tool_call['name']
-                    tool_args = tool_call['args']
-                    print(f"  - {tool_name}({tool_args})")
+            response_text = response.content
+            
+            # Check if response mentions using tools
+            tool_calls = self._parse_tool_calls(response_text)
+            
+            # If no explicit tool calls found, check if response suggests using tools
+            if not tool_calls:
+                lower_response = response_text.lower()
+                if "search" in message.lower():
+                    if "internal" in message.lower() or "our" in message.lower() or "coding standard" in message.lower():
+                        tool_calls = [{"tool": "search_knowledge_base", "query": message}]
+                    elif "latest" in message.lower() or "current" in message.lower() or "best practice" in message.lower():
+                        tool_calls = [{"tool": "search_web", "query": message}]
+            
+            # Execute tool calls if any
+            if tool_calls:
+                print("\n🔧 Executing tools...")
+                tool_results = []
+                
+                for call in tool_calls:
+                    tool_name = call["tool"]
+                    query = call["query"]
                     
-                    # Execute tool
-                    tool = next((t for t in self.tools if t.name == tool_name), None)
+                    print(f"  - {tool_name}(query='{query}')")
+                    
+                    tool = self.tools.get(tool_name)
                     if tool:
-                        result = tool._run(**tool_args)
-                        results.append(f"\nTool: {tool_name}\nResult: {result}")
+                        try:
+                            if tool_name == "search_web":
+                                result = tool._run(query=query, max_results=3)
+                            else:
+                                result = tool._run(query=query, k=3)
+                            tool_results.append(f"\n**{tool_name} results:**\n{result}")
+                        except Exception as e:
+                            tool_results.append(f"\n**{tool_name} error:** {str(e)}")
                 
                 # Get final response with tool results
-                tool_results_text = "\n\n".join(results)
-                final_response = self.agent_chain.invoke(
-                    {"input": f"Based on these tool results:\n{tool_results_text}\n\nPlease provide your final answer to: {message}"},
-                    config={"configurable": {"session_id": self.session_id}}
-                )
-                return final_response.content
+                if tool_results:
+                    tool_context = "\n\n".join(tool_results)
+                    final_prompt = f"Based on this information:\n{tool_context}\n\nPlease answer the user's question: {message}"
+                    
+                    final_response = self.agent_chain.invoke(
+                        {"input": final_prompt},
+                        config={"configurable": {"session_id": self.session_id}}
+                    )
+                    return final_response.content
             
-            return response.content
+            return response_text
         
         except Exception as e:
             return f"Error: {str(e)}"
@@ -147,7 +192,7 @@ if __name__ == "__main__":
         agent = create_agent()
         print("✓ Agent initialized successfully")
         print(f"  LLM: {agent.llm}")
-        print(f"  Tools: {[tool.name for tool in agent.tools]}")
+        print(f"  Tools: {list(agent.tools.keys())}")
         print(f"  Session ID: {agent.session_id}")
         
         # Test simple query
