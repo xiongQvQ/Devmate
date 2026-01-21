@@ -7,6 +7,7 @@ from langchain_core.tools import BaseTool
 from langchain_core.callbacks import CallbackManagerForToolRun
 
 from .mcp_client.client import MCPClient
+from .rag.retriever import search_knowledge_base
 
 
 class SearchWebInput(BaseModel):
@@ -86,23 +87,89 @@ class SearchWebTool(BaseTool):
             return f"Search failed: {str(e)}"
 
 
+class SearchKnowledgeBaseInput(BaseModel):
+    """Input schema for search_knowledge_base tool."""
+    query: str = Field(description="The search query")
+    k: int = Field(
+        default=5,
+        description="Number of relevant documents to return"
+    )
+
+
+class SearchKnowledgeBaseTool(BaseTool):
+    """LangChain tool for searching local knowledge base using RAG."""
+    
+    name: str = "search_knowledge_base"
+    description: str = (
+        "Search the local knowledge base for internal documentation, guidelines, "
+        "project templates, and coding standards. Use this when you need information "
+        "about internal best practices, project structure, or coding conventions. "
+        "Input should be a search query string."
+    )
+    args_schema: Type[BaseModel] = SearchKnowledgeBaseInput
+    
+    def _run(
+        self,
+        query: str,
+        k: int = 5,
+        run_manager: Optional[CallbackManagerForToolRun] = None,
+    ) -> str:
+        """
+        Execute knowledge base search.
+        
+        Args:
+            query: Search query
+            k: Number of results to return
+            run_manager: Callback manager
+        
+        Returns:
+            Search results as formatted string
+        """
+        try:
+            result = search_knowledge_base(query, k=k)
+            return result
+        except Exception as e:
+            return f"Knowledge base search failed: {str(e)}"
+
+
 def get_tools():
     """Get all available tools for the agent."""
-    return [SearchWebTool()]
+    return [
+        SearchWebTool(),
+        SearchKnowledgeBaseTool(),
+    ]
 
 
 if __name__ == "__main__":
-    """Test SearchWebTool."""
-    print("Testing SearchWebTool...")
+    """Test tools."""
+    print("Testing DevMate Tools...")
     
-    tool = SearchWebTool()
-    print(f"✓ Tool created: {tool.name}")
-    print(f"  Description: {tool.description}")
+    # Test SearchWebTool
+    print("\n" + "=" * 60)
+    print("Testing SearchWebTool")
+    print("=" * 60)
+    web_tool = SearchWebTool()
+    print(f"✓ Tool: {web_tool.name}")
+    print(f"  Description: {web_tool.description[:60]}...")
     
-    # Test search
-    query = "LangChain agent tools"
-    print(f"\nSearching for: {query}")
+    # Test SearchKnowledgeBaseTool
+    print("\n" + "=" * 60)
+    print("Testing SearchKnowledgeBaseTool")
+    print("=" * 60)
+    kb_tool = SearchKnowledgeBaseTool()
+    print(f"✓ Tool: {kb_tool.name}")
+    print(f"  Description: {kb_tool.description[:60]}...")
     
-    result = tool._run(query, max_results=3)
-    print(f"\n✓ Search completed")
-    print(f"\nResults:\n{result[:500]}...")
+    # Test knowledge base search
+    query = "FastAPI best practices"
+    print(f"\nSearching knowledge base for: '{query}'")
+    result = kb_tool._run(query, k=2)
+    print(f"\nResults:\n{result[:400]}...")
+    
+    # List all tools
+    print("\n" + "=" * 60)
+    print("All Available Tools")
+    print("=" * 60)
+    tools = get_tools()
+    for i, tool in enumerate(tools, 1):
+        print(f"{i}. {tool.name}: {tool.description[:60]}...")

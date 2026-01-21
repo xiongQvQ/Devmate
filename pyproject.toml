@@ -21,6 +21,9 @@ dependencies = [
     # Vector database (for RAG - Phase 3)
     "chromadb>=0.4.0",
     
+    # Embeddings (local fallback)
+    "sentence-transformers>=2.0.0",
+    
     # MCP (Model Context Protocol - Phase 2)
     "mcp>=0.1.0",
     

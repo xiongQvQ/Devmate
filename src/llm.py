@@ -35,20 +35,43 @@ def get_llm(
 
 def get_embeddings(
     model_name: Optional[str] = None,
-) -> OpenAIEmbeddings:
+) -> any:
     """
-    Get embeddings instance using LiteLLM for multi-provider support.
+    Get embeddings instance with fallback to local models.
+    
+    Tries to use API-based embeddings first, falls back to local
+    HuggingFace embeddings if API fails or model is not supported.
     
     Args:
         model_name: Embedding model name override (uses settings.embedding_model_name if not provided)
     
     Returns:
-        OpenAIEmbeddings instance configured for the specified provider
+        Embeddings instance (OpenAIEmbeddings or HuggingFaceEmbeddings)
     """
-    return OpenAIEmbeddings(
-        model=model_name or settings.embedding_model_name,
-        api_key=settings.api_key,
-        base_url=settings.ai_base_url,
+    model = model_name or settings.embedding_model_name
+    
+    # Try API-based embeddings first (for OpenAI-compatible APIs)
+    if settings.model_provider in ["openai", "deepseek"]:
+        try:
+            return OpenAIEmbeddings(
+                model=model,
+                api_key=settings.api_key,
+                base_url=settings.ai_base_url,
+            )
+        except Exception as e:
+            print(f"Warning: API embeddings failed ({e}), falling back to local model")
+    
+    # Fallback to local HuggingFace embeddings
+    print(f"Using local HuggingFace embeddings model")
+    from langchain_community.embeddings import HuggingFaceEmbeddings
+    
+    # Use a good multilingual model as default
+    local_model = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    
+    return HuggingFaceEmbeddings(
+        model_name=local_model,
+        model_kwargs={'device': 'cpu'},
+        encode_kwargs={'normalize_embeddings': True}
     )
 
 
