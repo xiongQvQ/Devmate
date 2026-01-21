@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     )
     
     # AI Model Configuration
+    model_provider: str = Field(
+        default="modelscope",
+        description="Model provider (modelscope, openai, deepseek, etc.)"
+    )
     ai_base_url: str = Field(
         ...,
         description="Base URL for the AI model API"
@@ -67,6 +71,7 @@ class Settings(BaseSettings):
         """Safe representation that doesn't expose API keys."""
         return (
             f"Settings("
+            f"model_provider='{self.model_provider}', "
             f"ai_base_url='{self.ai_base_url}', "
             f"model_name='{self.model_name}', "
             f"embedding_model_name='{self.embedding_model_name}', "

@@ -50,6 +50,9 @@ cp .env.example .env
 ```bash
 # Test configuration loading
 uv run python -c "from src.config import settings; print(settings)"
+
+# Test LLM initialization (requires valid API key in .env)
+uv run python -m src.llm
 ```
 
 ### 4. Run DevMate
@@ -104,6 +107,8 @@ All configuration is managed through environment variables (see `.env.example`).
 - **Python**: 3.13
 - **Package Manager**: uv (mandatory)
 - **LLM Framework**: LangChain 1.x
+- **Multi-Provider Support**: LiteLLM (supports ModelScope, OpenAI, DeepSeek, etc.)
+- **Default Provider**: ModelScope (Qwen2.5 models)
 - **Vector Database**: ChromaDB
 - **Search**: Tavily API via MCP
 - **Observability**: LangSmith
