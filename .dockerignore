@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Vector database (will be created in container)
+chroma_db/
+
+# uv cache
+.uv/
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Documentation artifacts
+.gemini/
+
+# Logs
+*.log

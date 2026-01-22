@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  devmate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: devmate:latest
+    container_name: devmate
+    
+    # Environment variables from .env file
+    env_file:
+      - .env
+    
+    # Volume mounts
+    volumes:
+      # Persist vector database
+      - ./chroma_db:/app/chroma_db
+      # Mount .env for easy updates (optional)
+      - ./.env:/app/.env:ro
+    
+    # Interactive mode
+    stdin_open: true
+    tty: true
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Network mode (host for MCP stdio communication)
+    network_mode: host

@@ -72,6 +72,39 @@ uv run python scripts/ingest_docs.py
 uv run python main.py
 ```
 
+## Docker Deployment
+
+### Quick Start with Docker
+
+```bash
+# 1. Build image
+docker-compose build
+
+# 2. Ingest documents (first time only)
+docker-compose run --rm devmate uv run python scripts/ingest_docs.py
+
+# 3. Run DevMate
+docker-compose up
+
+# 4. Stop
+docker-compose down
+```
+
+### Docker Commands
+
+```bash
+# Run tests in container
+docker-compose run --rm devmate uv run python tests/test_e2e.py
+
+# Access shell
+docker-compose run --rm devmate /bin/bash
+
+# View logs
+docker-compose logs -f
+```
+
+See [docs/docker_deployment.md](docs/docker_deployment.md) for detailed Docker deployment guide.
+
 ## Usage
 
 ### Interactive Commands
