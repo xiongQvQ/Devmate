@@ -2,9 +2,8 @@
 
 import os
 import re
-from typing import Optional, List, Dict, Any
+from typing import List, Dict, Any
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langchain_community.chat_message_histories import ChatMessageHistory
 from langchain_core.runnables.history import RunnableWithMessageHistory
 
@@ -118,7 +117,6 @@ class DevMateAgent:
             
             # If no explicit tool calls found, check if response suggests using tools
             if not tool_calls:
-                lower_response = response_text.lower()
                 if "search" in message.lower():
                     if "internal" in message.lower() or "our" in message.lower() or "coding standard" in message.lower():
                         tool_calls = [{"tool": "search_knowledge_base", "query": message}]

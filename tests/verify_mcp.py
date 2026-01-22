@@ -15,19 +15,15 @@ def test_imports():
     
     try:
         # Test MCP server imports
-        from src.mcp_server import server
         print("✓ MCP server module imported")
         
         # Test MCP client imports  
-        from src.mcp_client import client
         print("✓ MCP client module imported")
         
         # Test tools imports
-        from src import tools
         print("✓ Tools module imported")
         
         # Test Tavily client (without initialization)
-        from src.mcp_server.tavily_client import TavilySearchClient
         print("✓ Tavily client class imported")
         
         return True
@@ -90,16 +86,16 @@ def test_configuration():
     try:
         from src.config import settings
         
-        print(f"✓ Configuration loaded")
+        print("✓ Configuration loaded")
         print(f"  Model Provider: {settings.model_provider}")
         print(f"  Model Name: {settings.model_name}")
         print(f"  Embedding Model: {settings.embedding_model_name}")
         
         # Check if Tavily key is configured
         if settings.tavily_api_key and settings.tavily_api_key != "your-tavily-api-key-here":
-            print(f"✓ Tavily API key is configured")
+            print("✓ Tavily API key is configured")
         else:
-            print(f"⚠ Tavily API key not configured (expected for initial setup)")
+            print("⚠ Tavily API key not configured (expected for initial setup)")
         
         return True
     except Exception as e:

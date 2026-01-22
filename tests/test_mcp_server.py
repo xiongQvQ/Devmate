@@ -25,7 +25,7 @@ async def test_tavily_client():
         print(f"\nSearching for: '{query}'")
         
         results = client.search(query, max_results=3)
-        print(f"✓ Search successful")
+        print("✓ Search successful")
         
         if results.get("answer"):
             print(f"\nAI Answer:\n{results['answer']}")

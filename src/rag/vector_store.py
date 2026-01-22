@@ -1,13 +1,10 @@
 """Vector store for RAG system using ChromaDB."""
 
-import os
 from pathlib import Path
 from typing import List, Optional
 from langchain_core.documents import Document
 from langchain_community.vectorstores import Chroma
-from langchain_openai import OpenAIEmbeddings
 
-from ..config import settings
 from ..llm import get_embeddings
 
 
@@ -132,7 +129,7 @@ if __name__ == "__main__":
         # Create vector store
         vector_store = VectorStore()
         vector_store.create_from_documents(chunks)
-        print(f"✓ Vector store created")
+        print("✓ Vector store created")
         
         # Test search
         query = "FastAPI best practices"

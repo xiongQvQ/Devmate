@@ -1,7 +1,6 @@
 """MCP Server implementation with Tavily search tool."""
 
 import asyncio
-import os
 from typing import Any
 from mcp.server import Server
 from mcp.server.stdio import stdio_server

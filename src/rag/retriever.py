@@ -1,7 +1,7 @@
 """Retriever for RAG system."""
 
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import List
 from langchain_core.documents import Document
 
 from .vector_store import VectorStore

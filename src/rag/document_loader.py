@@ -1,6 +1,5 @@
 """Document loader for RAG system."""
 
-import os
 from pathlib import Path
 from typing import List
 from langchain_community.document_loaders import DirectoryLoader, TextLoader
@@ -98,7 +97,7 @@ if __name__ == "__main__":
     
     try:
         loader = DocumentLoader()
-        print(f"✓ Document loader initialized")
+        print("✓ Document loader initialized")
         print(f"  Docs path: {loader.docs_path}")
         print(f"  Chunk size: {loader.chunk_size}")
         print(f"  Chunk overlap: {loader.chunk_overlap}")
@@ -117,7 +116,7 @@ if __name__ == "__main__":
         # Show sample chunk
         if chunks:
             sample = chunks[0]
-            print(f"\nSample chunk:")
+            print("\nSample chunk:")
             print(f"  Source: {Path(sample.metadata['source']).name}")
             print(f"  Chunk ID: {sample.metadata['chunk_id']}")
             print(f"  Content preview: {sample.page_content[:200]}...")

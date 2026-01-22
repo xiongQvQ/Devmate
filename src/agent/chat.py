@@ -1,7 +1,5 @@
 """Interactive chat interface for DevMate agent."""
 
-import sys
-from typing import Optional
 from .agent import create_agent
 
 

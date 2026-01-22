@@ -62,7 +62,7 @@ def get_embeddings(
             print(f"Warning: API embeddings failed ({e}), falling back to local model")
     
     # Fallback to local HuggingFace embeddings
-    print(f"Using local HuggingFace embeddings model")
+    print("Using local HuggingFace embeddings model")
     from langchain_community.embeddings import HuggingFaceEmbeddings
     
     # Use a good multilingual model as default

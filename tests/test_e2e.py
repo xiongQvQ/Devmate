@@ -1,7 +1,6 @@
 """End-to-end test script for DevMate agent."""
 
 import sys
-import os
 from pathlib import Path
 
 # Add parent directory to path
@@ -30,7 +29,7 @@ def test_knowledge_base_search():
     
     # Verify
     success = "coding" in response.lower() or "standard" in response.lower()
-    print(f"✓ Test passed" if success else "✗ Test failed")
+    print("✓ Test passed" if success else "✗ Test failed")
     return success
 
 
@@ -47,7 +46,7 @@ def test_web_search():
     
     # Verify
     success = "fastapi" in response.lower() or "security" in response.lower()
-    print(f"✓ Test passed" if success else "✗ Test failed")
+    print("✓ Test passed" if success else "✗ Test failed")
     return success
 
 
@@ -65,7 +64,7 @@ def test_combined_tools():
     # Verify
     success = ("fastapi" in response.lower() and 
                ("auth" in response.lower() or "user" in response.lower()))
-    print(f"✓ Test passed" if success else "✗ Test failed")
+    print("✓ Test passed" if success else "✗ Test failed")
     return success
 
 
@@ -83,7 +82,7 @@ def test_simple_code_generation():
     # Verify
     success = ("fastapi" in response.lower() and 
                ("main.py" in response.lower() or "app" in response.lower()))
-    print(f"✓ Test passed" if success else "✗ Test failed")
+    print("✓ Test passed" if success else "✗ Test failed")
     return success
 
 
@@ -100,7 +99,7 @@ def test_hiking_website():
     
     # Verify
     success = len(response) > 100  # Got a substantial response
-    print(f"✓ Test passed" if success else "✗ Test failed")
+    print("✓ Test passed" if success else "✗ Test failed")
     return success
 
 
@@ -130,7 +129,7 @@ def test_multi_turn_conversation():
     
     # Verify
     success = all([len(r) > 50 for r in [response1, response2, response3]])
-    print(f"✓ Test passed" if success else "✗ Test failed")
+    print("✓ Test passed" if success else "✗ Test failed")
     return success
 
 

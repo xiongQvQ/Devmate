@@ -49,11 +49,7 @@ class SearchWebTool(BaseTool):
         """
         # Handle async execution in sync context
         try:
-            loop = asyncio.get_running_loop()
-        except RuntimeError:
-            # No event loop running, safe to use asyncio.run()
-            return asyncio.run(self._async_search(query, max_results))
-        else:
+            asyncio.get_running_loop()
             # Event loop is running, create a task
             import concurrent.futures
             with concurrent.futures.ThreadPoolExecutor() as pool:
@@ -62,6 +58,9 @@ class SearchWebTool(BaseTool):
                     self._async_search(query, max_results)
                 )
                 return future.result()
+        except RuntimeError:
+            # No event loop running, safe to use asyncio.run()
+            return asyncio.run(self._async_search(query, max_results))
     
     async def _async_search(self, query: str, max_results: int) -> str:
         """
